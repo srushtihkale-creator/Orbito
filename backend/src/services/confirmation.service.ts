@@ -1,5 +1,9 @@
 import { ConflictError, NotFoundError } from '@/lib/errors';
-import type { PendingActionRecord as PendingActionRow, TaskRecord as TaskRow } from '@/lib/types';
+import type {
+  PendingActionRecord as PendingActionRow,
+  PendingActionStatus,
+  TaskRecord as TaskRow,
+} from '@/lib/types';
 import {
   confirmationRepository,
   type ConfirmationRepository,
@@ -106,6 +110,23 @@ export function createConfirmationService(
         throw new ConflictError('This confirmation is no longer pending.');
       }
       return { action: resolved };
+    },
+
+    async getStatusesByConversation(
+      userId: string,
+      conversationId: string,
+      now: Date = new Date(),
+    ): Promise<Record<string, PendingActionStatus>> {
+      const actions = await repo.listByConversation(userId, conversationId);
+      const statuses: Record<string, PendingActionStatus> = {};
+      for (const action of actions) {
+        const effectiveStatus: PendingActionStatus =
+          action.status === 'PENDING' && action.expiresAt.getTime() <= now.getTime()
+            ? 'EXPIRED'
+            : action.status;
+        statuses[action.id] = effectiveStatus;
+      }
+      return statuses;
     },
   };
 }

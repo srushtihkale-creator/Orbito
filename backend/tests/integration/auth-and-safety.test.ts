@@ -76,6 +76,7 @@ describe('integration: auth, DB constraints, confirmations, and productivity edg
   const confRepo: ConfirmationRepository = {
     create: (i) => confirmationRepository.create(i, db),
     findById: (u, id) => confirmationRepository.findById(u, id, db),
+    listByConversation: (u, cid) => confirmationRepository.listByConversation(u, cid, db),
     resolveAtomically: (u, id, s, n) => confirmationRepository.resolveAtomically(u, id, s, n, db),
     markExpiredIfStale: (u, id, n) => confirmationRepository.markExpiredIfStale(u, id, n, db),
   };

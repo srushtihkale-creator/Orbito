@@ -94,3 +94,53 @@ Do not modify application functionality or expose credentials.
 Append this prompt to `docs/Prompt.md`, preserving existing content.
 
 Report the repository URL, branch, commit hash and push result.
+
+---
+
+Before starting Orbito frontend development:
+
+1. Read and understand `docs/designToken.md`.
+2. Analyse `docs/reference/orbito-dashboard-reference.png` carefully.
+3. Review the existing project architecture and backend APIs.
+4. Prepare a frontend implementation plan with phases, component structure and required dependencies.
+
+Do not start coding yet.
+
+Present your analysis and proposed Phase 1 plan for my approval.
+
+After approval, implement frontend phase by phase, testing each phase before proceeding.
+
+Do not modify backend functionality.
+
+Append this prompt to `docs/Prompt.md`, preserving existing content.
+
+---
+
+Approved. Start implementing ALL frontend phases continuously.
+
+1. Follow Option A: implement the frontend inside the existing `backend/src/` Next.js application.
+2. Read and strictly follow `docs/designToken.md` and the dashboard reference image.
+3. Install only the required dependencies, including `lucide-react`.
+4. Use native fetch hooks for API integration.
+5. Implement every phase in the planned order. Do not stop for approval between phases.
+
+**Testing requirements:**
+- Complete and test each phase before starting the next.
+- Fix all errors before proceeding.
+- Test UI functionality, API integration, authentication, responsiveness and accessibility.
+- Run typecheck, ESLint, automated tests and production build.
+- Verify the complete application after all phases are implemented.
+- Do not use fabricated data. Use actual API responses or proper loading, empty and error states.
+
+**Important:**
+- Do not break or modify existing backend functionality, APIs or database schema.
+- Preserve existing project structure and files.
+- Follow the selected navy/blue design. No green branding.
+- Update relevant documentation.
+- Append this complete prompt to `docs/Prompt.md`, preserving existing content.
+
+Continue until ALL phases are implemented and tested. At the end, provide a detailed phase-wise implementation report, test results, build status and any remaining issues.
+
+---
+
+Replace Orbito's current AI provider with **Google Gemini API**. Preserve all existing AI features and workflows. Add Gemini configuration to `.env.example` without accessing my `.env`. I will add the API key myself. . Append this prompt to `docs/Prompt.md`.

@@ -9,12 +9,17 @@ import { GET as getCalendar } from '@/app/api/calendar/route';
 import { GET as getDailyPlanner } from '@/app/api/ai/daily-planner/route';
 import { POST as breakdownRoute } from '@/app/api/tasks/[id]/breakdown/route';
 import { GET as getConversations } from '@/app/api/conversations/route';
+import { GET as getConversationById } from '@/app/api/conversations/[id]/route';
 import { POST as chatRoute } from '@/app/api/chat/route';
 import { POST as confirmRoute } from '@/app/api/confirmations/[id]/confirm/route';
 import { authService } from '@/services/auth.service';
+import { confirmationService } from '@/services/confirmation.service';
+import { conversationService } from '@/services/conversation.service';
 import { taskService } from '@/services/task.service';
 import { aiProductivityService } from '@/services/ai-productivity.service';
+import * as agentModel from '@/agent/model';
 import * as agentRunner from '@/agent/run-agent';
+import { ModelUnavailableError } from '@/lib/errors';
 
 const VALID_UUID = '11111111-1111-4111-8111-111111111111';
 
@@ -261,5 +266,76 @@ describe('API authentication and security controls (FR-AUTH-002..005, FR-TASK-00
     expect(bdBody.saved).toBe(false);
     expect(bdBody.suggestions).toHaveLength(1);
     expect(saveSpy).not.toHaveBeenCalled();
+  });
+
+  it('checks model availability before creating a conversation or persisting a user message in POST /api/chat', async () => {
+    vi.spyOn(authService, 'verifySessionToken').mockResolvedValue({
+      sessionId: 'sess-1',
+      expiresAt: new Date(Date.now() + 60_000),
+      user: {
+        id: 'session-user-123',
+        email: 'alice@example.com',
+        name: 'Alice',
+        createdAt: new Date(),
+      },
+    });
+    vi.spyOn(agentModel, 'resolveModelConfig').mockImplementation(() => {
+      throw new ModelUnavailableError('AI model is not configured.');
+    });
+    const createConvSpy = vi.spyOn(conversationService, 'create');
+    const appendMsgSpy = vi.spyOn(conversationService, 'appendMessage');
+
+    const res = await chatRoute(
+      new Request('http://localhost:3000/api/chat', {
+        method: 'POST',
+        headers: {
+          cookie: 'orbito_session=valid_session_token_value',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ message: 'Create a task' }),
+      }),
+    );
+
+    expect(res.status).toBe(503);
+    expect((await res.json()).error.code).toBe('MODEL_UNAVAILABLE');
+    expect(createConvSpy).not.toHaveBeenCalled();
+    expect(appendMsgSpy).not.toHaveBeenCalled();
+  });
+
+  it('returns confirmationStatuses from GET /api/conversations/[id] for reload hydration', async () => {
+    vi.spyOn(authService, 'verifySessionToken').mockResolvedValue({
+      sessionId: 'sess-1',
+      expiresAt: new Date(Date.now() + 60_000),
+      user: {
+        id: 'session-user-123',
+        email: 'alice@example.com',
+        name: 'Alice',
+        createdAt: new Date(),
+      },
+    });
+    vi.spyOn(conversationService, 'getWithMessages').mockResolvedValue({
+      conversation: {
+        id: VALID_UUID,
+        userId: 'session-user-123',
+        title: 'Cleanup chat',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      messages: [],
+    });
+    vi.spyOn(confirmationService, 'getStatusesByConversation').mockResolvedValue({
+      'conf-1': 'CONFIRMED',
+    });
+
+    const res = await getConversationById(
+      new Request(`http://localhost:3000/api/conversations/${VALID_UUID}`, {
+        headers: { cookie: 'orbito_session=valid_session_token_value' },
+      }),
+      { params: Promise.resolve({ id: VALID_UUID }) },
+    );
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.confirmationStatuses).toEqual({ 'conf-1': 'CONFIRMED' });
   });
 });

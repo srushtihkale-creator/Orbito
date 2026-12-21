@@ -18,10 +18,10 @@ export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   DATABASE_URL: postgresUrlSchema,
   DATABASE_URL_TEST: postgresUrlSchema.optional(),
-  AI_PROVIDER: z.enum(['anthropic', 'openai']).optional(),
+  AI_PROVIDER: z.enum(['google']).optional(),
   AI_MODEL: optionalNonEmpty,
-  ANTHROPIC_API_KEY: optionalNonEmpty,
-  OPENAI_API_KEY: optionalNonEmpty,
+  GEMINI_API_KEY: optionalNonEmpty,
+  GOOGLE_GENERATIVE_AI_API_KEY: optionalNonEmpty,
   APP_TIMEZONE: z
     .string()
     .default('Asia/Kolkata')

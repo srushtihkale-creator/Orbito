@@ -20,10 +20,11 @@
     "agent:cli": "tsx scripts/agent-cli.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.125",
-    "@ai-sdk/openai": "^4.0.141",
+    "@ai-sdk/google": "^4.0.146",
+    "@ai-sdk/react": "^4.0.211",
     "ai": "^7.1.15",
     "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "pg": "^8.23.1",
     "react": "^19.3.1",
@@ -32,6 +33,8 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
     "@types/react": "^19.2.0",
@@ -40,6 +43,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "jsdom": "^31.3.0",
     "prettier": "^3.6.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.20.0",

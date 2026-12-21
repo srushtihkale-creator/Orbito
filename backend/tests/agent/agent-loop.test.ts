@@ -59,6 +59,7 @@ function makeCtx() {
     }),
     confirm: vi.fn(),
     cancel: vi.fn(),
+    getStatusesByConversation: vi.fn().mockResolvedValue({}),
   } as ConfirmationService;
 
   return {
@@ -76,33 +77,56 @@ function makeCtx() {
 }
 
 describe('Agent prompt and provider configuration (FR-AGENT-006, FR-AGENT-008, FR-SAFE-004)', () => {
-  it('includes current date, time, timezone and prompt-injection defense in system prompt', () => {
+  it('includes current date, time, timezone offset and clean-reply rules in system prompt', () => {
     const prompt = buildAgentSystemPrompt(new Date('2026-12-19T20:00:00.000Z'), 'Asia/Kolkata');
     expect(prompt).toContain('2026-12-20'); // IST date
+    expect(prompt).toContain('2026-12-21'); // tomorrow IST date
     expect(prompt).toContain('Asia/Kolkata');
+    expect(prompt).toContain('+05:30');
+    expect(prompt).toContain('2026-12-21T09:00:00+05:30');
     expect(prompt).toContain('UNTRUSTED DATA');
     expect(prompt).toContain('ok');
     expect(prompt).toContain('Hinglish');
+    expect(prompt).toContain('NEVER display code blocks, raw JSON');
   });
 
-  it('switches providers strictly from env without leaking keys', () => {
-    const anthropicCfg = resolveModelConfig({
+  it('resolves Google Gemini configuration strictly from env without leaking keys', () => {
+    const geminiCfg = resolveModelConfig({
       NODE_ENV: 'test',
-      AI_PROVIDER: 'anthropic',
-      AI_MODEL: 'test-model-a',
-      ANTHROPIC_API_KEY: 'key-a',
+      AI_PROVIDER: 'google',
+      AI_MODEL: 'test-gemini-model',
+      GEMINI_API_KEY: 'key-a',
     });
-    expect(anthropicCfg.provider).toBe('anthropic');
-    expect(anthropicCfg.modelId).toBe('test-model-a');
+    expect(geminiCfg.provider).toBe('google');
+    expect(geminiCfg.modelId).toBe('test-gemini-model');
+    expect(geminiCfg.apiKey).toBe('key-a');
 
-    const openaiCfg = resolveModelConfig({
+    const altKeyCfg = resolveModelConfig({
       NODE_ENV: 'test',
-      AI_PROVIDER: 'openai',
-      AI_MODEL: 'test-model-b',
-      OPENAI_API_KEY: 'key-b',
+      AI_PROVIDER: 'google',
+      AI_MODEL: 'test-gemini-model-b',
+      GOOGLE_GENERATIVE_AI_API_KEY: 'key-b',
     });
-    expect(openaiCfg.provider).toBe('openai');
-    expect(openaiCfg.modelId).toBe('test-model-b');
+    expect(altKeyCfg.provider).toBe('google');
+    expect(altKeyCfg.modelId).toBe('test-gemini-model-b');
+    expect(altKeyCfg.apiKey).toBe('key-b');
+
+    expect(() =>
+      resolveModelConfig({
+        NODE_ENV: 'test',
+        AI_PROVIDER: 'google',
+        AI_MODEL: 'test-gemini-model',
+      }),
+    ).toThrow(ModelUnavailableError);
+
+    expect(() =>
+      resolveModelConfig({
+        NODE_ENV: 'test',
+        AI_PROVIDER: 'openai',
+        AI_MODEL: 'test-model',
+        GEMINI_API_KEY: 'key-a',
+      }),
+    ).toThrow(ModelUnavailableError);
   });
 });
 

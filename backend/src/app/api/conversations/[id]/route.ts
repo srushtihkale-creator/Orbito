@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUserId } from '@/lib/current-user';
 import { handleRoute, parseJsonBody } from '@/lib/http';
+import { confirmationService } from '@/services/confirmation.service';
 import { conversationService } from '@/services/conversation.service';
 import { uuidSchema } from '@/validation/common.schema';
 import { updateConversationSchema } from '@/validation/conversation.schema';
@@ -14,7 +15,11 @@ export const GET = handleRoute(async (request, _ctx, routeParams: RouteParams) =
   const { id } = await routeParams.params;
   const conversationId = uuidSchema.parse(id);
   const data = await conversationService.getWithMessages(userId, conversationId);
-  return NextResponse.json(data, { status: 200 });
+  const confirmationStatuses = await confirmationService.getStatusesByConversation(
+    userId,
+    conversationId,
+  );
+  return NextResponse.json({ ...data, confirmationStatuses }, { status: 200 });
 });
 
 export const PATCH = handleRoute(async (request, _ctx, routeParams: RouteParams) => {

@@ -114,3 +114,25 @@ Dependency direction: `app/api` -> `services` -> `repositories` -> `db`.
 - Never trust model-provided identifiers for authorization.
 - Never skip validation "because the model will send correct data".
 - Never run destructive DB commands (drop, truncate, reset) on `orbito_dev` without explicit approval.
+
+## Current Verified Snapshot (Repo Memory)
+
+Last updated: `2026-12-19` | Commit on `origin/main`: `3436428` (`https://github.com/srushtihkale-creator/Orbito.git`)
+
+- **User preference:** Always address the user as **Agent Srushti**. Never open, read, print, inspect, or expose `backend/.env` or `backend/.env.local`.
+- **Layout (Option A — single Next.js full-stack app):** `backend/` holds the complete Next.js App Router app (**24 API routes + 10 UI routes**), Drizzle ORM, AI SDK v7 agent (`@ai-sdk/google` `4.0.146`) + 7 core tools, scrypt/session auth, Vitest suites, and Postman collection. `frontend/` remains reserved (`.gitkeep` only).
+- **UI & Design System:** Implemented under `backend/src/app/(auth)/`, `backend/src/app/(workspace)/`, and `backend/src/components/{ui,layout,auth,dashboard,tasks,calendar,focus,productivity,chat}/` using native `fetch` hooks (`src/lib/{api-client,chat-stream,format,hooks}.ts`) and `lucide-react`. Strictly follows `docs/designToken.md` (navy `#3457A5`, soft `#E9EEFC`, surface `#FFFFFF`, bg `#F8F9FC`, Inter, `6/8/10/12px` radii, no green branding/gradients/glassmorphism). Zero `dangerouslySetInnerHTML`.
+- **AI Provider (Google Gemini API):** Migrated from `anthropic`/`openai` to `@ai-sdk/google` (`4.0.146`). Supports `AI_PROVIDER=google`, `AI_MODEL`, and `GEMINI_API_KEY` (or `GOOGLE_GENERATIVE_AI_API_KEY`). User configured `AI_MODEL=gemini-3.5-flash-lite` in `backend/.env` (note: `gemini-2.5-flash` returned `404` for new users; Free Tier cap is `15 req/min`).
+- **Databases (PostgreSQL 18.1, local):** Both `orbito_dev` and `orbito_test` exist and have migrations `0000_initial_schema.sql` and `0001_auth_and_focus_sessions.sql` applied identically (**8 tables**: `users`, `sessions`, `tasks`, `focus_sessions`, `conversations`, `messages`, `pending_actions`, `tool_call_logs`; 21 indexes, 12 FKs, 2 CHECK constraints, 2 UNIQUE constraints). `orbito_test` is clean (`0` users, `0` tasks, `0` focus_sessions, `0` conversations).
+- **Auth status:** Active on all protected routes via HTTP-only `orbito_session` cookie (SHA-256 token hash in DB, `scrypt` per-user salt). `userId` comes strictly from the verified session.
+- **Verified checks (from `backend/`):**
+  - `npm run typecheck`: 0 errors | `npm run lint`: 0 errors, 0 warnings | `npm run build`: succeeded (**24 API routes + 10 UI routes**)
+  - `npm run test`: **18/18 files, 80/80 passed** (incl. frontend helpers, SSE parser, jsdom UI components & interactive flows) | `npm run test:integration` (`orbito_test`): **3/3 files, 10/10 passed**
+  - Live HTTP frontend E2E (`orbito_test`): **37/37 checks passed** (all 10 HTML routes `200`, auth, CRUD, subtasks, dashboard, calendar, focus, planner, review, breakdown, conversations, trace)
+  - Live Gemini E2E (`gemini-3.5-flash-lite` → `orbito_test`): all **7 core tools** (`createTask` English + Hinglish, `getPendingTasks`, `getAllTasks`, `getTaskById`, `updateTask`, `completeTask`, `deleteTask` + confirmation lifecycle), persisted trace logs (7 rows), Daily Planner (`200`), Weekly Review (`200`), Task Breakdown (`200`, `saved: false`), and prompt-injection resistance all **passed**
+  - Postman / Newman (`backend/postman/Orbito-Backend.postman_collection.json` against `orbito_test`): **74/74 requests (77/77 assertions)** passed; live HTTP confirmation lifecycle: **12/12 passed**
+  - Local dev server currently running on `http://localhost:3000` (with `AI_MODEL=gemini-3.5-flash-lite` loaded)
+- **Remaining pending items:**
+  - Interactive Chrome visual / 360 px mobile pass (requires enabling `chrome://inspect/#remote-debugging`) and live microphone dictation (`en-IN`/`hi-IN`) test in Chrome/Edge.
+  - Optional: remove unused `@ai-sdk/react` (Assistant uses native `fetch` SSE parser matching `POST /api/chat`) and optionally validate `resolveModelConfig()` before persisting user messages in `POST /api/chat`.
+  - Cloud deployment (Supabase PostgreSQL + Vercel) and committing current uncommitted frontend/Gemini/docs changes (ahead of `3436428`).

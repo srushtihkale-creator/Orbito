@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   endOfDayInTimeZone,
   formatDateInTimeZone,
+  getTimeZoneOffsetIso,
   isOverdue,
   startOfDayInTimeZone,
 } from '@/lib/dates';
@@ -12,6 +13,13 @@ describe('date helpers (NFR-I18N-001)', () => {
     const utcDate = new Date('2026-12-19T20:00:00.000Z');
     expect(formatDateInTimeZone(utcDate, 'Asia/Kolkata')).toBe('2026-12-20');
     expect(formatDateInTimeZone(utcDate, 'UTC')).toBe('2026-12-19');
+  });
+
+  it('returns ISO numeric UTC offsets for timezones', () => {
+    const sample = new Date('2026-12-21T07:00:00.000Z');
+    expect(getTimeZoneOffsetIso(sample, 'Asia/Kolkata')).toBe('+05:30');
+    expect(getTimeZoneOffsetIso(sample, 'UTC')).toBe('+00:00');
+    expect(getTimeZoneOffsetIso(sample, 'America/New_York')).toBe('-05:00');
   });
 
   it('computes start and end of local day in Asia/Kolkata', () => {

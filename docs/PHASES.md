@@ -84,13 +84,13 @@ The agreed development workflow is **backend + database first -> test backend ->
 **Goal:** build the Classic mode against the already-tested APIs. No AI dependency.
 **Covers:** FR-UI-001 to 007.
 
-- [ ] Set up shared layout, navigation and reusable UI components
-- [ ] Build task list, task item, task form and filters
-- [ ] Connect UI to APIs using fetch/SWR
-- [ ] Add loading, empty and error states
-- [ ] Add delete confirmation and overdue highlighting
-- [ ] Ensure responsive layout (usable from 360 px) and keyboard accessibility
-- [ ] Add component and end-to-end tests for task flows
+- [x] Set up shared layout, navigation and reusable UI components
+- [x] Build task list, task item, task form and filters
+- [x] Connect UI to APIs using fetch/SWR *(native `fetch` hooks via `src/lib/api-client.ts` and `src/lib/hooks.ts`)*
+- [x] Add loading, empty and error states
+- [x] Add delete confirmation and overdue highlighting
+- [x] Ensure responsive layout (usable from 360 px) and keyboard accessibility *(CSS responsive layout + ARIA/Escape/focus styles implemented; interactive browser sweep pending)*
+- [x] Add component and end-to-end tests for task flows *(jsdom unit/component tests passing; browser E2E pending)*
 
 **Done when:** users can create, view, edit, filter, complete and delete tasks without AI; all original Classic requirements pass.
 
@@ -98,13 +98,13 @@ The agreed development workflow is **backend + database first -> test backend ->
 
 **Goal:** deliver the selected visual productivity features.
 
-- [ ] Kanban Board with two columns: Pending and Completed; moving a card updates the existing `completed` boolean
-- [ ] Calendar View using task due dates; no invented due dates
-- [ ] Productivity Dashboard using backend aggregation results
-- [ ] Subtask interface under parent tasks
-- [ ] Pomodoro timer with configurable focus/break lengths, start, pause, resume and reset
-- [ ] If focus history persistence is enabled, show session history/statistics from `focus_sessions`
-- [ ] Add tests for date display, board state changes, dashboard calculations and timer behavior
+- [x] Kanban Board with two columns: Pending and Completed; moving a card updates the existing `completed` boolean
+- [x] Calendar View using task due dates; no invented due dates
+- [x] Productivity Dashboard using backend aggregation results
+- [x] Subtask interface under parent tasks
+- [x] Pomodoro timer with configurable focus/break lengths, start, pause, resume and reset
+- [x] If focus history persistence is enabled, show session history/statistics from `focus_sessions`
+- [x] Add tests for date display, board state changes, dashboard calculations and timer behavior
 
 **Done when:** all selected non-AI productivity UI features work with real backend data.
 
@@ -144,12 +144,12 @@ The agreed development workflow is **backend + database first -> test backend ->
 **Goal:** natural-language task management with persistent, isolated conversations.
 **Covers:** FR-UI-008, FR-CHAT, FR-CONV.
 
-- [ ] Build desktop split view (TasksPanel + ChatPanel) and mobile tabs
-- [ ] Add streaming chat, stop/retry, message list and tool-call cards
-- [ ] Refresh task data after successful mutating tool calls
-- [ ] Add conversations/messages persistence and conversation APIs
-- [ ] Add history window and conversation sidebar (create, switch, rename, delete)
-- [ ] Test English and Hinglish prompts, follow-up context and conversation isolation
+- [x] Build desktop split view (TasksPanel + ChatPanel) and mobile tabs
+- [x] Add streaming chat, stop/retry, message list and tool-call cards
+- [x] Refresh task data after successful mutating tool calls
+- [x] Add conversations/messages persistence and conversation APIs
+- [x] Add history window and conversation sidebar (create, switch, rename, delete)
+- [ ] Test English and Hinglish prompts, follow-up context and conversation isolation *(live LLM API key pending)*
 
 **Done when:** chat manages tasks and conversation history persists safely across reloads.
 
@@ -157,8 +157,8 @@ The agreed development workflow is **backend + database first -> test backend ->
 
 **Goal:** complete agent hardening and the selected AI productivity features.
 
-- [ ] Implement pending-action confirmation flow, expiry, single-use and ownership checks
-- [ ] Build Agent Activity Panel showing actual tool events, arguments, status, result summary and duration
+- [x] Implement pending-action confirmation flow, expiry, single-use and ownership checks
+- [x] Build Agent Activity Panel showing actual tool events, arguments, status, result summary and duration
 - [ ] Add prompt-injection and honesty tests
 - [ ] Add 30-50 evaluation cases and agree pass threshold before sign-off
 - [ ] Implement AI Daily Planner using real pending tasks, priorities and due dates; recommendation-only MVP, no automatic calendar booking
@@ -187,11 +187,11 @@ The agreed development workflow is **backend + database first -> test backend ->
 
 **Goal:** speak to the assistant.
 
-- [ ] Browser speech recognition with `en-IN` and `hi-IN`
-- [ ] Transcript fills chat input; auto-send remains off by default
-- [ ] Optional speak-back toggle using speech synthesis
-- [ ] Unsupported-browser fallback
-- [ ] Manual English/Hindi/Hinglish accuracy checks
+- [x] Browser speech recognition with `en-IN` and `hi-IN`
+- [x] Transcript fills chat input; auto-send remains off by default
+- [x] Optional speak-back toggle using speech synthesis
+- [x] Unsupported-browser fallback
+- [ ] Manual English/Hindi/Hinglish accuracy checks *(requires microphone in Chrome/Edge)*
 
 **Done when:** voice input works end-to-end in supported browsers and degrades gracefully elsewhere.
 

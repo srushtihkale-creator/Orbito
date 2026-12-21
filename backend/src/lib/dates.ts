@@ -61,6 +61,18 @@ function getTimeZoneOffsetMs(date: Date, timeZone: string): number {
 }
 
 /**
+ * Returns the numeric UTC offset for `date` in `timeZone` formatted as `±HH:MM` (e.g. `+05:30`).
+ */
+export function getTimeZoneOffsetIso(date: Date, timeZone = 'Asia/Kolkata'): string {
+  const offsetMs = getTimeZoneOffsetMs(date, timeZone);
+  const sign = offsetMs >= 0 ? '+' : '-';
+  const absMinutes = Math.round(Math.abs(offsetMs) / 60_000);
+  const hours = String(Math.floor(absMinutes / 60)).padStart(2, '0');
+  const minutes = String(absMinutes % 60).padStart(2, '0');
+  return `${sign}${hours}:${minutes}`;
+}
+
+/**
  * Converts a local calendar date (`YYYY-MM-DD`) in `timeZone` to the UTC Date
  * representing `00:00:00.000` at the start of that local day.
  */

@@ -49,11 +49,25 @@ describe('env validation (NFR-SEC-001)', () => {
     const env = parseEnv({
       NODE_ENV: 'test',
       DATABASE_URL: 'postgresql://user:pass@localhost:5432/orbito_dev',
+      AI_PROVIDER: 'google',
       AI_MODEL: '   ',
-      ANTHROPIC_API_KEY: '',
+      GEMINI_API_KEY: '',
+      GOOGLE_GENERATIVE_AI_API_KEY: '   ',
     });
 
+    expect(env.AI_PROVIDER).toBe('google');
     expect(env.AI_MODEL).toBeUndefined();
-    expect(env.ANTHROPIC_API_KEY).toBeUndefined();
+    expect(env.GEMINI_API_KEY).toBeUndefined();
+    expect(env.GOOGLE_GENERATIVE_AI_API_KEY).toBeUndefined();
+  });
+
+  it('rejects non-google AI_PROVIDER values', () => {
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'test',
+        DATABASE_URL: 'postgresql://user:pass@localhost:5432/orbito_dev',
+        AI_PROVIDER: 'anthropic',
+      }),
+    ).toThrow(/AI_PROVIDER/);
   });
 });

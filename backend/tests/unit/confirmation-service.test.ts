@@ -50,6 +50,7 @@ describe('ConfirmationService (FR-SAFE-001, FR-SAFE-002)', () => {
     const repo: ConfirmationRepository = {
       create: vi.fn().mockResolvedValue(makeAction()),
       findById: vi.fn(),
+      listByConversation: vi.fn().mockResolvedValue([]),
       resolveAtomically: vi.fn(),
       markExpiredIfStale: vi.fn(),
     };
@@ -79,6 +80,11 @@ describe('ConfirmationService (FR-SAFE-001, FR-SAFE-002)', () => {
         .mockResolvedValueOnce(makeAction({ status: 'CONFIRMED' }))
         .mockResolvedValueOnce(makeAction({ expiresAt: new Date('2026-12-19T09:59:00.000Z') }))
         .mockResolvedValueOnce(null),
+      listByConversation: vi.fn().mockResolvedValue([
+        makeAction({ id: 'a-confirmed', status: 'CONFIRMED' }),
+        makeAction({ id: 'a-stale', status: 'PENDING', expiresAt: new Date('2026-12-19T09:59:00.000Z') }),
+        makeAction({ id: 'a-live', status: 'PENDING', expiresAt: new Date('2026-12-19T10:15:00.000Z') }),
+      ]),
       resolveAtomically: vi.fn().mockResolvedValue(makeAction({ status: 'CONFIRMED' })),
       markExpiredIfStale: vi.fn(),
     };
@@ -93,5 +99,12 @@ describe('ConfirmationService (FR-SAFE-001, FR-SAFE-002)', () => {
     await expect(service.confirm('user-a', ACTION_ID, now)).rejects.toThrow(ConflictError);
     expect(repo.markExpiredIfStale).toHaveBeenCalledTimes(1);
     await expect(service.confirm('user-b', ACTION_ID, now)).rejects.toThrow(NotFoundError);
+
+    const statuses = await service.getStatusesByConversation('user-a', 'conv-1', now);
+    expect(statuses).toEqual({
+      'a-confirmed': 'CONFIRMED',
+      'a-stale': 'EXPIRED',
+      'a-live': 'PENDING',
+    });
   });
 });

@@ -48,6 +48,22 @@ export const confirmationRepository = {
     return row ?? null;
   },
 
+  async listByConversation(
+    userId: string,
+    conversationId: string,
+    db: DbExecutor = getDb(),
+  ): Promise<PendingActionRow[]> {
+    return db
+      .select()
+      .from(pendingActions)
+      .where(
+        and(
+          eq(pendingActions.userId, userId),
+          eq(pendingActions.conversationId, conversationId),
+        ),
+      );
+  },
+
   /**
    * Atomically resolves a pending action only if it belongs to the user,
    * is still PENDING, and has not expired.

@@ -1,6 +1,8 @@
 import type { ModelMessage } from 'ai';
+import { resolveModelConfig } from '@/agent/model';
 import { runAgentStream } from '@/agent/run-agent';
 import { getCurrentUserId } from '@/lib/current-user';
+import { getEnv } from '@/lib/env';
 import { ModelUnavailableError } from '@/lib/errors';
 import { handleRoute, parseJsonBody } from '@/lib/http';
 import { logger } from '@/lib/logger';
@@ -31,9 +33,13 @@ export const POST = handleRoute(async (request, { requestId }) => {
   const userId = await getCurrentUserId(request);
   const input = chatRequestSchema.parse(await parseJsonBody(request));
 
-  const maxHistory = Number(process.env.MAX_HISTORY_MESSAGES ?? 30);
-  const historyLimit = Number.isInteger(maxHistory) && maxHistory > 0 ? maxHistory : 30;
-  const timezone = process.env.APP_TIMEZONE || 'Asia/Kolkata';
+  // Verify model configuration before creating a conversation or persisting the user message
+  // so 503 MODEL_UNAVAILABLE never leaves an orphaned unanswered message in the database.
+  resolveModelConfig();
+
+  const env = getEnv();
+  const historyLimit = env.MAX_HISTORY_MESSAGES;
+  const timezone = env.APP_TIMEZONE;
 
   let conversationId = input.conversationId;
   if (!conversationId) {
@@ -108,6 +114,17 @@ export const POST = handleRoute(async (request, { requestId }) => {
       headers: {
         'x-conversation-id': activeConversationId,
         'x-request-id': requestId,
+      },
+      onError: (error) => {
+        logger.error('Chat stream provider error', {
+          requestId,
+          conversationId: activeConversationId,
+          error:
+            error instanceof Error
+              ? { name: error.name, message: error.message }
+              : String(error),
+        });
+        return 'Assistant is temporarily unavailable. Please try again shortly.';
       },
     });
   } catch (error) {
