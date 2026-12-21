@@ -7,7 +7,7 @@ import {
 } from 'ai';
 import type { AgentContext, ToolTraceRecord } from '@/agent/context';
 import { createLanguageModel } from '@/agent/model';
-import { buildAgentSystemPrompt } from '@/agent/prompts';
+import { buildAgentSystemPrompt, type AgentReplyLanguage } from '@/agent/prompts';
 import { buildTaskTools } from '@/agent/tools';
 import { ModelUnavailableError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
@@ -19,6 +19,7 @@ export interface RunAgentOptions {
   model?: LanguageModel;
   maxSteps?: number;
   maxOutputTokens?: number;
+  language?: AgentReplyLanguage;
   abortSignal?: AbortSignal;
   onFinish?: (payload: {
     text: string;
@@ -76,7 +77,7 @@ export function runAgentStream(options: RunAgentOptions) {
   };
 
   const tools = buildTaskTools(instrumentedCtx);
-  const system = buildAgentSystemPrompt(options.ctx.now, options.ctx.timezone);
+  const system = buildAgentSystemPrompt(options.ctx.now, options.ctx.timezone, options.language);
 
   return streamText({
     model,
@@ -137,7 +138,7 @@ export async function runAgentText(options: RunAgentOptions): Promise<AgentRunRe
   };
 
   const tools = buildTaskTools(instrumentedCtx);
-  const system = buildAgentSystemPrompt(options.ctx.now, options.ctx.timezone);
+  const system = buildAgentSystemPrompt(options.ctx.now, options.ctx.timezone, options.language);
 
   try {
     const result = await generateText({

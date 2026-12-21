@@ -144,3 +144,24 @@ Continue until ALL phases are implemented and tested. At the end, provide a deta
 ---
 
 Replace Orbito's current AI provider with **Google Gemini API**. Preserve all existing AI features and workflows. Add Gemini configuration to `.env.example` without accessing my `.env`. I will add the API key myself. . Append this prompt to `docs/Prompt.md`.
+
+
+---
+
+Orbito is ready locally. I want to deploy it using **Supabase (PostgreSQL) and Vercel**.
+
+First, inspect the current project configuration and prepare a beginner-friendly deployment guide covering:
+
+1. Create Supabase project and configure PostgreSQL.
+2. Configure production environment variables.
+3. Run database migrations safely.
+4. Connect GitHub repository to Vercel.
+5. Configure Vercel build settings and environment variables.
+6. Deploy Orbito.
+7. Test authentication, CRUD, Gemini AI and all major features in production.
+
+For every step, provide exact dashboard navigation, commands and required values.
+
+Do not deploy, modify files, access or expose my secrets, or change the local database. Wait for my confirmation before any changes.
+
+Append this prompt to `docs/Prompt.md`.

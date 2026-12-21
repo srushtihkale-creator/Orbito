@@ -88,6 +88,22 @@ describe('Agent prompt and provider configuration (FR-AGENT-006, FR-AGENT-008, F
     expect(prompt).toContain('ok');
     expect(prompt).toContain('Hinglish');
     expect(prompt).toContain('NEVER display code blocks, raw JSON');
+
+    const englishPrompt = buildAgentSystemPrompt(
+      new Date('2026-12-19T20:00:00.000Z'),
+      'Asia/Kolkata',
+      'en-IN',
+    );
+    expect(englishPrompt).toContain('selected English');
+    expect(englishPrompt).toContain('strictly in clear English');
+
+    const hindiPrompt = buildAgentSystemPrompt(
+      new Date('2026-12-19T20:00:00.000Z'),
+      'Asia/Kolkata',
+      'hi-IN',
+    );
+    expect(hindiPrompt).toContain('selected Hindi');
+    expect(hindiPrompt).toContain('Devanagari');
   });
 
   it('resolves Google Gemini configuration strictly from env without leaking keys', () => {

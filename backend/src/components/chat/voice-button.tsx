@@ -42,12 +42,21 @@ export function VoiceControls({
   onTranscript,
   speakBackEnabled,
   onToggleSpeakBack,
+  language,
+  onLanguageChange,
 }: {
   onTranscript: (text: string) => void;
   speakBackEnabled: boolean;
   onToggleSpeakBack: () => void;
+  language?: 'en-IN' | 'hi-IN';
+  onLanguageChange?: (next: 'en-IN' | 'hi-IN') => void;
 }) {
-  const [lang, setLang] = useState<'en-IN' | 'hi-IN'>('en-IN');
+  const [internalLang, setInternalLang] = useState<'en-IN' | 'hi-IN'>('en-IN');
+  const lang = language ?? internalLang;
+  const setLang = (next: 'en-IN' | 'hi-IN') => {
+    setInternalLang(next);
+    onLanguageChange?.(next);
+  };
   const [listening, setListening] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -107,11 +116,11 @@ export function VoiceControls({
       <select
         value={lang}
         onChange={(event) => setLang(event.target.value as 'en-IN' | 'hi-IN')}
-        aria-label="Voice recognition language"
+        aria-label="Assistant language"
         className="h-8 rounded-md border border-border bg-surface px-2 text-xs text-secondary focus:border-accent focus:outline-none"
       >
-        <option value="en-IN">EN (IN)</option>
-        <option value="hi-IN">HI (IN)</option>
+        <option value="en-IN">English</option>
+        <option value="hi-IN">हिन्दी (Hindi)</option>
       </select>
 
       <Button

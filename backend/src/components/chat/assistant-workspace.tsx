@@ -29,12 +29,12 @@ import { VoiceControls } from '@/components/chat/voice-button';
 
 type MobileTab = 'conversations' | 'chat' | 'activity';
 
-function speakText(text: string) {
+function speakText(text: string, lang: 'en-IN' | 'hi-IN') {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-IN';
+    utterance.lang = lang;
     window.speechSynthesis.speak(utterance);
   } catch {
     // Ignore speech synthesis errors on unsupported environments.
@@ -52,6 +52,7 @@ export function AssistantWorkspace() {
   const [deleteTarget, setDeleteTarget] = useState<ConversationDto | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [mobileTab, setMobileTab] = useState<MobileTab>('chat');
+  const [language, setLanguage] = useState<'en-IN' | 'hi-IN'>('en-IN');
   const [speakBack, setSpeakBack] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
 
@@ -171,6 +172,7 @@ export function AssistantWorkspace() {
         body: JSON.stringify({
           message: text,
           conversationId: selectedId ?? undefined,
+          language,
         }),
       });
 
@@ -302,7 +304,7 @@ export function AssistantWorkspace() {
       }
 
       if (speakBack && finalAssistantText.trim()) {
-        speakText(finalAssistantText.trim());
+        speakText(finalAssistantText.trim(), language);
       }
       if (shouldRefreshTasks || returnedConvId) {
         setRefreshTick((t) => t + 1);
@@ -486,6 +488,8 @@ export function AssistantWorkspace() {
           >
             <div className="mb-2 flex items-center justify-between gap-2">
               <VoiceControls
+                language={language}
+                onLanguageChange={setLanguage}
                 onTranscript={(transcript) =>
                   setInput((prev) => (prev ? `${prev} ${transcript}` : transcript))
                 }

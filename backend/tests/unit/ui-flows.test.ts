@@ -415,14 +415,22 @@ describe('Assistant, confirmation, trace, and voice controls', () => {
     expect(screen.getByText('12 ms')).toBeTruthy();
   });
 
-  it('shows graceful fallback when VoiceControls SpeechRecognition is unavailable', () => {
+  it('shows graceful fallback when VoiceControls SpeechRecognition is unavailable and notifies language changes', () => {
+    const onLanguageChange = vi.fn();
     render(
       React.createElement(VoiceControls, {
         onTranscript: vi.fn(),
         speakBackEnabled: false,
         onToggleSpeakBack: vi.fn(),
+        language: 'en-IN',
+        onLanguageChange,
       }),
     );
+
+    fireEvent.change(screen.getByLabelText('Assistant language'), {
+      target: { value: 'hi-IN' },
+    });
+    expect(onLanguageChange).toHaveBeenCalledWith('hi-IN');
 
     fireEvent.click(screen.getByRole('button', { name: 'Start voice input' }));
     expect(screen.getByText('Voice input is not supported in this browser.')).toBeTruthy();

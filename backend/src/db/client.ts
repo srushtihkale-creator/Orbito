@@ -17,10 +17,11 @@ const globalForDb = globalThis as unknown as {
 };
 
 export function createDb(connectionString: string): DbHandle {
+  const isServerless = Boolean(process.env.VERCEL);
   const pool = new Pool({
     connectionString,
-    max: 10,
-    idleTimeoutMillis: 30_000,
+    max: isServerless ? 2 : 10,
+    idleTimeoutMillis: isServerless ? 10_000 : 30_000,
     connectionTimeoutMillis: 5_000,
   });
   const db = drizzle(pool, { schema });

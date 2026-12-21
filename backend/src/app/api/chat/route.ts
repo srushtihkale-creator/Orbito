@@ -79,6 +79,7 @@ export const POST = handleRoute(async (request, { requestId }) => {
         confirmationService,
       },
       messages: modelMessages,
+      language: input.language,
       abortSignal: request.signal,
       onFinish: async ({ text, traces }) => {
         const assistantParts = [
